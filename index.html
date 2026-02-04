@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Jarvis AI</title>
+<style>
+body{
+background:#0f172a;
+color:white;
+font-family:Arial;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+#box{
+width:350px;
+background:#1e293b;
+padding:20px;
+border-radius:15px;
+box-shadow:0 0 20px cyan;
+}
+#chat{
+height:200px;
+overflow:auto;
+margin-bottom:10px;
+}
+input,button{
+width:100%;
+padding:10px;
+border-radius:10px;
+border:none;
+margin-top:5px;
+}
+button{background:cyan;}
+</style>
+</head>
+
+<body>
+
+<div id="box">
+<h2>Jarvis AI</h2>
+<div id="chat"></div>
+<input id="msg" placeholder="Ask Jarvis...">
+<button onclick="send()">Send</button>
+<button onclick="voice()">voice</button>
+</div>
+
+<script>
+const API = "https://jarvis-cloud-q9fj.onrender.com/ask";
+
+function add(t){
+document.getElementById("chat").innerHTML += "<p>"+t+"</p>";
+}
+
+function speak(text){
+let s = new SpeechSynthesisUtterance(text);
+speechSynthesis.speak(s);
+}
+
+async function send(){
+let q = msg.value;
+add("👤 "+q);
+
+let r = await fetch(API,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({question:q})
+});
+
+let d = await r.json();
+add(""+d.answer);
+speak(d.answer);
+}
+
+function voice(){
+let rec = new webkitSpeechRecognition();
+rec.lang = "en-US";
+rec.onresult = e =>{
+msg.value = e.results[0][0].transcript;
+send();
+}
+rec.start();
+}
+</script>
+
+</body>
+</html>
